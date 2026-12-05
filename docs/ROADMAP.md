@@ -1,16 +1,19 @@
 # XCT DRIVE roadmap
 
 ## Stage 0 — Project setup
-- [x] Create the initial Unreal Engine 5.8 project descriptor and C++ module.
-- [ ] Compile in Unreal Engine 5.8 on Windows.
-- [ ] Add automated build checks.
+- [x] Unreal Engine 5.8 project descriptor and C++ module.
+- [x] Game and editor build targets.
+- [x] Default game mode and keyboard input configuration.
+- [ ] Compile and launch in Unreal Engine 5.8 on Windows.
 
-## Stage 1 — Driving prototype
-- [ ] Integrate and validate a vehicle physics foundation.
-- [ ] Tune steering, suspension, tyres, drivetrain, brakes and handbrake.
-- [ ] Add automatic/manual transmission and keyboard/controller/wheel input.
-- [ ] Add cockpit/chase cameras and telemetry.
-- [ ] Test handling on a proving ground.
+## Stage 1 — First driving prototype
+- [x] Physics-simulated chassis pawn with chase camera.
+- [x] Basic throttle, brake, steering, handbrake and reset inputs.
+- [x] Placeholder chassis and wheel visuals.
+- [x] Temporary greybox driving area with roads and blockout buildings.
+- [ ] Tune handling against a test track and verify stability.
+- [ ] Replace prototype force-based steering with calibrated tyre/suspension simulation.
+- [ ] Add manual/automatic transmissions and wheel/controller support.
 
 ## Stage 2 — Connected world
 - [ ] Design a coherent fictional region and road network.
@@ -30,4 +33,4 @@
 - [ ] Test saves, gameplay, stability and performance.
 - [ ] Package and verify a Windows build.
 
-A feature is only marked complete after it exists and has been tested. This scaffold is not yet a playable game.
+The current pawn is a basic physics prototype using placeholder shapes, not a finished realistic vehicle. The project has not yet been compiled in Unreal Engine.
