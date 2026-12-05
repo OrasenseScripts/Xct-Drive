@@ -41,13 +41,13 @@ private:
     TArray<TObjectPtr<UStaticMeshComponent>> WheelVisuals;
 
     UPROPERTY(EditAnywhere, Category="Vehicle|Handling")
-    float EngineForce = 145000.0f;
+    float EngineForce = 800000.0f;
 
     UPROPERTY(EditAnywhere, Category="Vehicle|Handling")
-    float BrakeForce = 210000.0f;
+    float BrakeForce = 1200000.0f;
 
     UPROPERTY(EditAnywhere, Category="Vehicle|Handling")
-    float SteeringTorque = 780000.0f;
+    float SteeringTorque = 20000000.0f;
 
     UPROPERTY(EditAnywhere, Category="Vehicle|Handling")
     float MaximumSpeedKmh = 240.0f;
