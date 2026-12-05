@@ -5,7 +5,6 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "Engine/StaticMesh.h"
 #include "UObject/ConstructorHelpers.h"
-#include "GameFramework/PlayerController.h"
 
 AXCTDriveVehiclePawn::AXCTDriveVehiclePawn()
 {
@@ -28,16 +27,16 @@ AXCTDriveVehiclePawn::AXCTDriveVehiclePawn()
     {
         Chassis->SetStaticMesh(CubeMesh.Object);
         Chassis->SetRelativeScale3D(FVector(2.15f, 0.92f, 0.38f));
-        Chassis->SetRelativeLocation(FVector(0.0f, 0.0f, 58.0f));
+        Chassis->SetRelativeLocation(FVector(0.0f, 0.0f, 30.0f));
     }
 
     if (CylinderMesh.Succeeded())
     {
         const FVector WheelPositions[] = {
-            FVector(145.0f, -83.0f, 35.0f),
-            FVector(145.0f,  83.0f, 35.0f),
-            FVector(-145.0f, -83.0f, 35.0f),
-            FVector(-145.0f,  83.0f, 35.0f)
+            FVector(145.0f, -83.0f, 5.0f),
+            FVector(145.0f,  83.0f, 5.0f),
+            FVector(-145.0f, -83.0f, 5.0f),
+            FVector(-145.0f,  83.0f, 5.0f)
         };
 
         for (int32 Index = 0; Index < 4; ++Index)
@@ -70,11 +69,6 @@ AXCTDriveVehiclePawn::AXCTDriveVehiclePawn()
     AutoPossessPlayer = EAutoReceiveInput::Player0;
 }
 
-void AXCTDriveVehiclePawn::BeginPlay()
-{
-    Super::BeginPlay();
-}
-
 void AXCTDriveVehiclePawn::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
@@ -86,7 +80,6 @@ void AXCTDriveVehiclePawn::Tick(float DeltaSeconds)
 
     const FVector Velocity = Chassis->GetPhysicsLinearVelocity();
     const float SpeedMps = Velocity.Size() / 100.0f;
-    const float SpeedKmh = SpeedMps * 3.6f;
     const float SpeedLimitMps = MaximumSpeedKmh / 3.6f;
 
     if (ThrottleInput > 0.0f && SpeedMps < SpeedLimitMps)
@@ -94,7 +87,7 @@ void AXCTDriveVehiclePawn::Tick(float DeltaSeconds)
         Chassis->AddForce(GetActorForwardVector() * EngineForce * ThrottleInput);
     }
 
-    if (BrakeInput > 0.0f && SpeedMps > 5.0f)
+    if (BrakeInput > 0.0f && SpeedMps > 0.5f)
     {
         Chassis->AddForce(-Velocity.GetSafeNormal() * BrakeForce * BrakeInput);
     }
@@ -108,17 +101,19 @@ void AXCTDriveVehiclePawn::Tick(float DeltaSeconds)
     if (bHandbrake)
     {
         const FVector HorizontalVelocity(Velocity.X, Velocity.Y, 0.0f);
-        Chassis->AddForce(-HorizontalVelocity.GetSafeNormal() *
-            FMath::Min(HorizontalVelocity.Size() * 900.0f, 50000.0f));
+        if (!HorizontalVelocity.IsNearlyZero())
+        {
+            Chassis->AddForce(-HorizontalVelocity.GetSafeNormal() *
+                FMath::Min(HorizontalVelocity.Size() * 900.0f, 50000.0f));
+        }
     }
 
     const float WheelSpinDegrees = (SpeedMps * DeltaSeconds / 35.0f) * 57.2958f;
-    for (int32 Index = 0; Index < WheelVisuals.Num(); ++Index)
+    for (UStaticMeshComponent* Wheel : WheelVisuals)
     {
-        if (WheelVisuals[Index])
+        if (Wheel)
         {
-            const float Direction = Index < 2 ? 1.0f : 1.0f;
-            WheelVisuals[Index]->AddLocalRotation(FRotator(WheelSpinDegrees * Direction, 0.0f, 0.0f));
+            Wheel->AddLocalRotation(FRotator(WheelSpinDegrees, 0.0f, 0.0f));
         }
     }
 }
