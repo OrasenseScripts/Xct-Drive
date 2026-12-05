@@ -11,4 +11,7 @@ class XCTDRIVE_API AXCTDriveGameMode : public AGameModeBase
 
 public:
     AXCTDriveGameMode();
+
+protected:
+    virtual void BeginPlay() override;
 };
