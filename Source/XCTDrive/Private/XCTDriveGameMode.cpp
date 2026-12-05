@@ -4,6 +4,8 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/StaticMeshActor.h"
+#include "GameFramework/PlayerStart.h"
+#include "Kismet/GameplayStatics.h"
 #include "UObject/UObjectGlobals.h"
 
 AXCTDriveGameMode::AXCTDriveGameMode()
@@ -48,12 +50,12 @@ void AXCTDriveGameMode::BeginPlay()
 
     // Simple blockout buildings around the test-road grid.
     const FVector BuildingLocations[] = {
-        FVector(1800, 1300, 180), FVector(1800, 1900, 260),
-        FVector(-1800, 1300, 220), FVector(-1800, 1900, 140),
-        FVector(1300, -1800, 300), FVector(1900, -1800, 190),
-        FVector(-1300, -1800, 240), FVector(-1900, -1800, 320),
-        FVector(2600, 500, 210), FVector(-2600, -500, 280),
-        FVector(500, 2600, 160), FVector(-500, -2600, 240)
+        FVector(1800, 1300, 900), FVector(1800, 1900, 1300),
+        FVector(-1800, 1300, 1100), FVector(-1800, 1900, 700),
+        FVector(1300, -1800, 1500), FVector(1900, -1800, 950),
+        FVector(-1300, -1800, 1200), FVector(-1900, -1800, 1600),
+        FVector(2600, 500, 1050), FVector(-2600, -500, 1400),
+        FVector(500, 2600, 800), FVector(-500, -2600, 1200)
     };
 
     const FVector BuildingScales[] = {
@@ -68,5 +70,15 @@ void AXCTDriveGameMode::BeginPlay()
     for (int32 Index = 0; Index < UE_ARRAY_COUNT(BuildingLocations); ++Index)
     {
         SpawnBlock(BuildingLocations[Index], BuildingScales[Index]);
+    }
+
+    // Supply a usable spawn point when testing in an otherwise empty level.
+    TArray<AActor*> ExistingStarts;
+    UGameplayStatics::GetAllActorsOfClass(World, APlayerStart::StaticClass(), ExistingStarts);
+    if (ExistingStarts.IsEmpty())
+    {
+        World->SpawnActor<APlayerStart>(
+            APlayerStart::StaticClass(),
+            FTransform(FRotator::ZeroRotator, FVector(0.0f, 0.0f, 250.0f)));
     }
 }
