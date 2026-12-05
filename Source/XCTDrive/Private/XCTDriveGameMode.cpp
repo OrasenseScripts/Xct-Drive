@@ -1,9 +1,10 @@
 #include "XCTDriveGameMode.h"
 #include "XCTDriveVehiclePawn.h"
 
+#include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/StaticMeshActor.h"
-#include "UObject/ConstructorHelpers.h"
+#include "UObject/UObjectGlobals.h"
 
 AXCTDriveGameMode::AXCTDriveGameMode()
 {
@@ -16,26 +17,23 @@ void AXCTDriveGameMode::BeginPlay()
 
     // Temporary greybox proving ground generated at runtime so the first
     // vehicle build has somewhere to drive before the real world is authored.
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
-    if (!CubeMesh.Succeeded())
-    {
-        return;
-    }
-
+    UStaticMesh* CubeMesh = LoadObject<UStaticMesh>(
+        nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
     UWorld* World = GetWorld();
-    if (!World)
+
+    if (!CubeMesh || !World)
     {
         return;
     }
 
     const auto SpawnBlock = [World, CubeMesh](const FVector& Location, const FVector& Scale)
     {
-        AStaticMeshActor* Block = World->SpawnActor<AStaticMeshActor>(
-            AStaticMeshActor::StaticClass(), FTransform(FRotator::ZeroRotator, Location, Scale));
+        const FTransform Transform(FRotator::ZeroRotator, Location, Scale);
+        AStaticMeshActor* Block = World->SpawnActor<AStaticMeshActor>(Transform);
         if (Block)
         {
             UStaticMeshComponent* MeshComponent = Block->GetStaticMeshComponent();
-            MeshComponent->SetStaticMesh(CubeMesh.Object);
+            MeshComponent->SetStaticMesh(CubeMesh);
             MeshComponent->SetMobility(EComponentMobility::Static);
             MeshComponent->SetCollisionProfileName(TEXT("BlockAll"));
         }
