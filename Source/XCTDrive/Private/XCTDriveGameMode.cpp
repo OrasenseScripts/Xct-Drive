@@ -40,7 +40,7 @@ void AXCTDriveGameMode::BeginPlay()
     };
 
     // Four-kilometre square flat test surface.
-    SpawnBlock(FVector(0.0f, 0.0f, -100.0f), FVector(200.0f, 200.0f, 1.0f));
+    SpawnBlock(FVector(0.0f, 0.0f, -100.0f), FVector(4000.0f, 4000.0f, 1.0f));
 
     // Broad straight and crossing roads for initial steering/braking tests.
     SpawnBlock(FVector(0.0f, 0.0f, 2.0f), FVector(150.0f, 8.0f, 0.025f));
